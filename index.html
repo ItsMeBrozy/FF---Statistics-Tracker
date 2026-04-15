@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF | Friendly Finder - Mod Tracker</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --discord-dark: #36393f;
+            --discord-darker: #2f3136;
+            --discord-darkest: #202225;
+            --discord-blurple: #5865F2;
+            --discord-green: #3ba55d;
+            --discord-yellow: #faa81a;
+            --discord-red: #ed4245;
+            --discord-orange: #f26522;
+            --text-primary: #dcddde;
+            --text-secondary: #96989d;
+            --border-color: #40444b;
+        }
+
+        body {
+            font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: var(--discord-darkest);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--discord-blurple) 0%, #4752C4 100%);
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(88, 101, 242, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--discord-dark);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .stat-card.bans::before { background: var(--discord-red); }
+        .stat-card.kicks::before { background: var(--discord-orange); }
+        .stat-card.mutes::before { background: var(--discord-yellow); }
+        .stat-card.warns::before { background: var(--discord-green); }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .stat-card.bans .stat-icon { color: var(--discord-red); }
+        .stat-card.kicks .stat-icon { color: var(--discord-orange); }
+        .stat-card.mutes .stat-icon { color: var(--discord-yellow); }
+        .stat-card.warns .stat-icon { color: var(--discord-green); }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Form Section */
+        .form-section {
+            background: var(--discord-dark);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .form-section h2 {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--discord-darker);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--discord-blurple);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .action-types {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .action-type {
+            position: relative;
+        }
+
+        .action-type input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .action-type label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            background: var(--discord-darker);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 0;
+            color: var(--text-secondary);
+        }
+
+        .action-type input:checked + label {
+            border-color: var(--discord-blurple);
+            background: rgba(88, 101, 242, 0.1);
+            color: var(--text-primary);
+        }
+
+        .action-type.ban input:checked + label { border-color: var(--discord-red); background: rgba(237, 66, 69, 0.1); }
+        .action-type.kick input:checked + label { border-color: var(--discord-orange); background: rgba(242, 101, 34, 0.1); }
+        .action-type.mute input:checked + label { border-color: var(--discord-yellow); background: rgba(250, 168, 26, 0.1); }
+        .action-type.warn input:checked + label { border-color: var(--discord-green); background: rgba(59, 165, 93, 0.1); }
+
+        .file-upload {
+            position: relative;
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--discord-blurple);
+            background: rgba(88, 101, 242, 0.05);
+        }
+
+        .file-upload input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            cursor: pointer;
+        }
+
+        .file-upload i {
+            font-size: 2rem;
+            color: var(--discord-blurple);
+            margin-bottom: 10px;
+        }
+
+        .file-upload p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .file-upload .filename {
+            color: var(--discord-blurple);
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--discord-blurple);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #4752C4;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(88, 101, 242, 0.4);
+        }
+
+        /* Entries Section */
+        .entries-section {
+            background: var(--discord-dark);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .entries-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .entries-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-filter input,
+        .search-filter select {
+            padding: 8px 12px;
+            background: var(--discord-darker);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .search-filter input:focus,
+        .search-filter select:focus {
+            outline: none;
+            border-color: var(--discord-blurple);
+        }
+
+        .entries-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .entry-item {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 20px;
+            align-items: start;
+            transition: background 0.2s;
+        }
+
+        .entry-item:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .entry-item:last-child {
+            border-bottom: none;
+        }
+
+        .entry-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--discord-darker);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .entry-avatar.ban { background: rgba(237, 66, 69, 0.2); color: var(--discord-red); }
+        .entry-avatar.kick { background: rgba(242, 101, 34, 0.2); color: var(--discord-orange); }
+        .entry-avatar.mute { background: rgba(250, 168, 26, 0.2); color: var(--discord-yellow); }
+        .entry-avatar.warn { background: rgba(59, 165, 93, 0.2); color: var(--discord-green); }
+
+        .entry-content {
+            min-width: 0;
+        }
+
+        .entry-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .entry-username {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .entry-discord-id {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-family: 'Courier New', monospace;
+            background: var(--discord-darker);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .entry-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .entry-badge.ban { background: rgba(237, 66, 69, 0.2); color: var(--discord-red); }
+        .entry-badge.kick { background: rgba(242, 101, 34, 0.2); color: var(--discord-orange); }
+        .entry-badge.mute { background: rgba(250, 168, 26, 0.2); color: var(--discord-yellow); }
+        .entry-badge.warn { background: rgba(59, 165, 93, 0.2); color: var(--discord-green); }
+
+        .entry-reason {
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .entry-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+
+        .entry-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .entry-proof {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .proof-thumbnail {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .proof-thumbnail:hover {
+            border-color: var(--discord-blurple);
+            transform: scale(1.05);
+        }
+
+        .btn-delete {
+            padding: 6px 12px;
+            background: rgba(237, 66, 69, 0.1);
+            color: var(--discord-red);
+            border: 1px solid var(--discord-red);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-delete:hover {
+            background: var(--discord-red);
+            color: white;
+        }
+
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .modal-close:hover {
+            opacity: 1;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--discord-darker);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--discord-blurple);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: var(--discord-red);
+        }
+
+        /* Export Button */
+        .btn-export {
+            padding: 8px 16px;
+            background: var(--discord-darker);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-export:hover {
+            background: var(--discord-blurple);
+            border-color: var(--discord-blurple);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> FF | Friendly Finder</h1>
+            <p>Moderation Action Tracker - Keep your server safe and organized</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card bans">
+                <div class="stat-icon"><i class="fas fa-ban"></i></div>
+                <div class="stat-number" id="stat-bans">0</div>
+                <div class="stat-label">Total Bans</div>
+            </div>
+            <div class="stat-card kicks">
+                <div class="stat-icon"><i class="fas fa-sign-out-alt"></i></div>
+                <div class="stat-number" id="stat-kicks">0</div>
+                <div class="stat-label">Total Kicks</div>
+            </div>
+            <div class="stat-card mutes">
+                <div class="stat-icon"><i class="fas fa-microphone-slash"></i></div>
+                <div class="stat-number" id="stat-mutes">0</div>
+                <div class="stat-label">Total Mutes</div>
+            </div>
+            <div class="stat-card warns">
+                <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="stat-number" id="stat-warns">0</div>
+                <div class="stat-label">Total Warnings</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Form Section -->
+            <div class="form-section">
+                <h2><i class="fas fa-plus-circle"></i> New Action</h2>
+                <form id="modForm">
+                    <div class="form-group">
+                        <label>Action Type</label>
+                        <div class="action-types">
+                            <div class="action-type ban">
+                                <input type="radio" name="actionType" value="ban" id="type-ban" required>
+                                <label for="type-ban"><i class="fas fa-ban"></i> Ban</label>
+                            </div>
+                            <div class="action-type kick">                                <input type="radio" name="actionType" value="kick" id="type-kick">
+                                <label for="type-kick"><i class="fas fa-sign-out-alt"></i> Kick</label>
+                            </div>
+                            <div class="action-type mute">
+                                <input type="radio" name="actionType" value="mute" id="type-mute">
+                                <label for="type-mute"><i class="fas fa-microphone-slash"></i> Mute</label>
+                            </div>
+                            <div class="action-type warn">
+                                <input type="radio" name="actionType" value="warn" id="type-warn">
+                                <label for="type-warn"><i class="fas fa-exclamation-triangle"></i> Warn</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" placeholder="e.g. CoolUser#1234" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="discordId">Discord ID</label>
+                        <input type="text" id="discordId" placeholder="e.g. 123456789012345678" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reason">Reason</label>
+                        <textarea id="reason" placeholder="Explain why this action was taken..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Proof Screenshot</label>
+                        <div class="file-upload">
+                            <input type="file" id="proofImage" accept="image/*">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Click to upload or drag & drop</p>
+                            <div class="filename" id="filename"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-save"></i> Add Entry
+                    </button>
+                </form>
+            </div>
+
+            <!-- Entries Section -->
+            <div class="entries-section">
+                <div class="entries-header">
+                    <h2><i class="fas fa-list"></i> Moderation History</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <div class="search-filter">
+                            <input type="text" id="searchInput" placeholder="Search users...">
+                            <select id="filterType">
+                                <option value="all">All Types</option>
+                                <option value="ban">Bans</option>
+                                <option value="kick">Kicks</option>
+                                <option value="mute">Mutes</option>
+                                <option value="warn">Warnings</option>
+                            </select>
+                        </div>
+                        <button class="btn-export" onclick="exportData()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+                <div class="entries-list" id="entriesList">
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>No moderation actions yet</h3>
+                        <p>Start by adding your first entry using the form</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div class="modal" id="imageModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <img id="modalImage" src="" alt="Proof">
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Action saved!</span>
+    </div>
+
+    <script>
+        // Data storage
+        let moderationData = JSON.parse(localStorage.getItem('ffModData')) || [];
+
+        // DOM Elements
+        const form = document.getElementById('modForm');
+        const entriesList = document.getElementById('entriesList');
+        const searchInput = document.getElementById('searchInput');
+        const filterType = document.getElementById('filterType');
+        const proofInput = document.getElementById('proofImage');
+        const filename = document.getElementById('filename');
+
+        // File upload display
+        proofInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                filename.textContent = this.files[0].name;
+            } else {
+                filename.textContent = '';
+            }
+        });
+
+        // Form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const actionType = document.querySelector('input[name="actionType"]:checked').value;
+            const username = document.getElementById('username').value;
+            const discordId = document.getElementById('discordId').value;
+            const reason = document.getElementById('reason').value;
+            const proofFile = proofInput.files[0];
+
+            let proofImage = null;
+            if (proofFile) {
+                proofImage = await readFileAsDataURL(proofFile);
+            }
+
+            const entry = {
+                id: Date.now(),
+                actionType,
+                username,
+                discordId,
+                reason,
+                proofImage,
+                timestamp: new Date().toISOString()
+            };
+
+            moderationData.unshift(entry);
+            saveData();
+            renderEntries();
+            updateStats();
+            form.reset();
+            filename.textContent = '';
+            showToast('Entry added successfully!');
+        });
+
+        // Read file as base64
+        function readFileAsDataURL(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Save to localStorage
+        function saveData() {
+            localStorage.setItem('ffModData', JSON.stringify(moderationData));
+        }
+
+        // Render entries
+        function renderEntries() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const typeFilter = filterType.value;
+
+            let filtered = moderationData.filter(entry => {
+                const matchesSearch = entry.username.toLowerCase().includes(searchTerm) || 
+                                    entry.discordId.includes(searchTerm);
+                const matchesType = typeFilter === 'all' || entry.actionType === typeFilter;
+                return matchesSearch && matchesType;
+            });
+
+            if (filtered.length === 0) {
+                entriesList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h3>No results found</h3>
+                        <p>Try adjusting your search or filter</p>
+                    </div>
+                `;
+                return;
+            }
+
+            entriesList.innerHTML = filtered.map(entry => `
+                <div class="entry-item">
+                    <div class="entry-avatar ${entry.actionType}">
+                        <i class="fas ${getIcon(entry.actionType)}"></i>
+                    </div>
+                    <div class="entry-content">
+                        <div class="entry-header">
+                            <span class="entry-username">${escapeHtml(entry.username)}</span>
+                            <span class="entry-discord-id">${entry.discordId}</span>
+                            <span class="entry-badge ${entry.actionType}">${entry.actionType}</span>
+                        </div>
+                        <div class="entry-reason">${escapeHtml(entry.reason)}</div>
+                        <div class="entry-meta">
+                            <span><i class="far fa-clock"></i> ${formatDate(entry.timestamp)}</span>
+                            <span><i class="far fa-calendar"></i> ${formatTime(entry.timestamp)}</span>
+                        </div>
+                    </div>
+                    <div class="entry-proof">
+                        ${entry.proofImage ? `
+                            <img src="${entry.proofImage}" class="proof-thumbnail" onclick="openModal('${entry.proofImage}')" alt="Proof">
+                        ` : '<div style="width:80px;height:80px;background:var(--discord-darker);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:0.75rem;">No proof</div>'}
+                        <button class="btn-delete" onclick="deleteEntry(${entry.id})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Get icon for action type
+        function getIcon(type) {
+            const icons = {
+                ban: 'fa-ban',
+                kick: 'fa-sign-out-alt',
+                mute: 'fa-microphone-slash',
+                warn: 'fa-exclamation-triangle'
+            };
+            return icons[type] || 'fa-circle';
+        }
+
+        // Update statistics
+        function updateStats() {
+            const stats = {
+                ban: 0,
+                kick: 0,
+                mute: 0,
+                warn: 0
+            };
+
+            moderationData.forEach(entry => {
+                if (stats[entry.actionType] !== undefined) {
+                    stats[entry.actionType]++;
+                }
+            });
+
+            document.getElementById('stat-bans').textContent = stats.ban;
+            document.getElementById('stat-kicks').textContent = stats.kick;
+            document.getElementById('stat-mutes').textContent = stats.mute;
+            document.getElementById('stat-warns').textContent = stats.warn;
+        }
+
+        // Delete entry
+        function deleteEntry(id) {
+            if (confirm('Are you sure you want to delete this entry?')) {
+                moderationData = moderationData.filter(e => e.id !== id);
+                saveData();
+                renderEntries();
+                updateStats();
+                showToast('Entry deleted');
+            }
+        }
+
+        // Export data
+        function exportData() {
+            const dataStr = JSON.stringify(moderationData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ff-moderation-data-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Data exported!');
+        }
+
+        // Modal functions
+        function openModal(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        // Close modal on background click
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Toast notification
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Utility functions
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function formatTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Search and filter listeners
+        searchInput.addEventListener('input', renderEntries);
+        filterType.addEventListener('change', renderEntries);
+
+        // Initial render
+        renderEntries();
+        updateStats();
+    </script>
+</body>
+</html>

@@ -1076,6 +1076,12 @@ function loadTheme() {
 
 proofInput.addEventListener('change', function () {
     const count = this.files.length;
+    if (count > 5) {
+        showToast('Maximum 5 proof images allowed.', true);
+        this.value = ''; // Clear the selection
+        filename.textContent = '';
+        return;
+    }
     if (count) {
         filename.textContent = `${count} screenshot${count > 1 ? 's' : ''} selected`;
     } else {
@@ -1100,7 +1106,22 @@ form.addEventListener('submit', async function (e) {
         return;
     }
 
-    const proofImages = proofFiles.length ? await Promise.all(proofFiles.map(readFileAsDataURL)) : null;
+    // Limit to 5 proof images to prevent storage issues
+    if (proofFiles.length > 5) {
+        showToast('Maximum 5 proof images allowed.', true);
+        return;
+    }
+
+    let proofImages = null;
+    if (proofFiles.length) {
+        try {
+            proofImages = await Promise.all(proofFiles.map(readFileAsDataURL));
+        } catch (error) {
+            showToast('Failed to read image files. Please try again.', true);
+            return;
+        }
+    }
+
     const now = new Date().toISOString();
 
     if (editingId) {
@@ -1374,7 +1395,12 @@ function startEditEntry(id) {
 }
 
 function saveData() {
-    localStorage.setItem('ffModData', JSON.stringify(moderationData));
+    try {
+        localStorage.setItem('ffModData', JSON.stringify(moderationData));
+    } catch (error) {
+        showToast('Failed to save data. Storage may be full. Try removing some images.', true);
+        console.error('Save error:', error);
+    }
 }
 
 async function syncWebhook(action, entry) {
